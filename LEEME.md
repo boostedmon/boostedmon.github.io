@@ -22,7 +22,7 @@ En una terminal, dentro de esta carpeta (necesita `git` y `github-cli`):
 
 Después, en el repositorio: Settings > Pages > Source > **GitHub Actions**. Y en Actions, abrir "Publicar la wiki" y pulsar "Run workflow".
 
-La dirección será `https://TU_USUARIO.github.io/boostedmon/`.
+Hecho el 23-12-2026. La dirección es `https://boostedmon.github.io` (organización `boostedmon`, repositorio `boostedmon.github.io`).
 
 **Ojo:** el repositorio es público, así que cualquiera puede descargar los dos Excel. No subir nunca la dirección de Playit ni archivos de configuración del server.
 
