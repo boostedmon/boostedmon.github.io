@@ -177,6 +177,11 @@ for f, v in familia.items():
     for j, q in enumerate(sorted(v, key=clave), 1): q["or"] = j
 if "zygarde" in por: por["zygarde"]["nm"] = "Zygarde (50%)"
 
+# una preevolución con más total que su evolución suele ser un error de copia en el server
+for q in PK:
+    for e in q.get("ev", []):
+        if e in por and sum(por[e]["b"]) >= sum(q["b"]) + 10: avisos.append(f"{por[e]['nm']} tiene más total ({sum(por[e]['b'])}) que su evolución, {q['nm']} ({sum(q['b'])})")
+
 # --- movepools y apariciones
 LN = {}
 for m in tabla(datos, "Movepool"):
