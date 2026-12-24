@@ -186,3 +186,4 @@ input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:44px
 @media(max-width:900px){.tramo{grid-template-columns:minmax(0,1fr);padding-top:44px}.jugar ol{grid-template-columns:repeat(2,minmax(0,1fr))}.lugares figure,.lugares figure:nth-child(n){grid-column:1/-1}.lugares{grid-template-columns:minmax(0,1fr);gap:32px;padding-top:36px}}
 @media(max-width:640px){.jugar ol{grid-template-columns:minmax(0,1fr)}.jugar li{display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:16px}.jugar li::before{grid-row:1/4}.portada .titulo{padding:0}.portada .escena{min-height:0;padding-top:26px}.portada .titulo h1{font-size:clamp(26px,9.6vw,58px);font-stretch:108%}}
 @media(max-width:380px){.tramo h2,.jugar h2{font-size:22px}.lugares h2{font-size:20px}}
+.portada .titulo p a,.pie a{pointer-events:auto;color:inherit;text-underline-offset:3px}.jugar li .bt{margin-top:12px}

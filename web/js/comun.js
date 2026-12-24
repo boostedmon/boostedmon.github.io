@@ -31,7 +31,7 @@ function recibe(tipos, ab) {
 
 /* ---------- Datos ---------- */
 const D = { pk: [], por: {}, mv: [], ab: [], abk: {}, mvk: {}, en: [], enk: {}, mp: {}, sp: {}, formas: {} };
-const pide = async f => { const r = await fetch('datos/' + f); if (!r.ok) throw Error(f); return r.json(); };
+const pide = async f => { const r = await fetch('datos/' + f, { cache: 'no-cache' }); if (!r.ok) throw Error(f); return r.json(); };
 const lista = pide('pokemon.json').then(p => {
   D.pk = p; for (const x of p) { D.por[x.s] = x; x.bst = x.b.reduce((a, b) => a + b, 0); x.q = nz(x.nm).replace(/[()]/g, '') + (x.s === x.f ? '' : ' ' + x.s.replace(/-/g, ' ')); (D.formas[x.f] ??= []).push(x); }
   for (const f in D.formas) if (D.formas[f][0].or) D.formas[f].sort((a, b) => a.or - b.or);

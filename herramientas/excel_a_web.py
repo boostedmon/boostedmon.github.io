@@ -277,5 +277,9 @@ for q in PK:
         v = [k for k in AMB if any(k in de.get(h, ()) for h in q["h"] if h)]
         if v: q[c] = v
 lista("pokemon.json", PK); lista("ataques.json", MV); lista("habilidades.json", AB); mapa("movepools.json", LN); mapa("apariciones.json", SP)
+# Cada archivo de js y css lleva en index.html una marca que cambia con su contenido, para que el navegador no use la copia vieja
+import hashlib, pathlib
+_w = pathlib.Path(__file__).resolve().parent.parent / "web"; _i = _w / "index.html"
+_i.write_bytes(re.sub(rb'(?<=")((?:js|css)/[\w-]+\.(?:js|css))(?:\?v=\w+)?(?=")', lambda m: m[1] + b"?v=" + hashlib.md5((_w / m[1].decode()).read_bytes()).hexdigest()[:8].encode(), _i.read_bytes()))
 print(f"{len(PK)} Pokémon, {len(MV)} ataques, {len(AB)} habilidades, {len(LN)} movepools, {len(EN)} entrenadores")
 for a in dict.fromkeys(avisos): print("AVISO:", a)
