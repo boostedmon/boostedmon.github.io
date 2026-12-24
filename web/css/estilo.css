@@ -170,3 +170,5 @@ input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:44px
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:480px){.lideres h1{font-size:clamp(22px,7.7vw,34px)}}
 @media(max-width:430px){.barra nav a{font-size:clamp(12px,3.55vw,14.5px);padding-inline:1px}.barra nav a::after{left:1px;right:1px}}
+.desp[data-c=ge] .opcs button{grid-template-columns:20px 62px minmax(0,1fr) 38px}.opcs .nreg{color:var(--gris);font-size:14px}
+.desp[data-c=ge] .opcs{max-height:min(444px,64vh);margin-top:0}

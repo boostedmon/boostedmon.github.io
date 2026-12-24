@@ -1,6 +1,11 @@
 /* Vistas: Pokédex, ficha, ataques y habilidades */
-const F0 = { q: '', t: [], r: '', o: 'n', d: 1, st: false, fo: false, ab: '', mv: [], ro: [] };
+const F0 = { q: '', t: [], ge: [], o: 'n', d: 1, st: false, fo: false, ab: '', mv: [], ro: [] };
 const S = { ...F0, ...leer('dex', {}), q: '', ab: '', mv: [], ro: [] };
+// generación de cada forma según su región: el Raichu de Alola cuenta en la 7. Hisui va en la 8 y se puede elegir suelta
+const GENS = [['1', 'Kanto'], ['2', 'Johto'], ['3', 'Hoenn'], ['4', 'Sinnoh'], ['5', 'Teselia'], ['6', 'Kalos'], ['7', 'Alola'], ['8', 'Galar y Hisui'], ['h', 'solo esa región'], ['9', 'Paldea'], ['c', 'propios de Boostedmon']]
+  .map(([k, de]) => { const nm = k === 'h' ? 'Hisui' : k === 'c' ? 'Custom' : 'Gen ' + k; return { k, nm, de, q: nz(`${nm} ${de}`) }; });
+const GDE = { Kanto: ['1'], Johto: ['2'], Hoenn: ['3'], Sinnoh: ['4'], Teselia: ['5'], Kalos: ['6'], Alola: ['7'], Galar: ['8'], Hisui: ['8', 'h'], Paldea: ['9'], Custom: ['c'] }, gensDe = p => GDE[p.r] || [];
+S.ge = (Array.isArray(S.ge) ? S.ge : []).filter(k => GENS.some(g => g.k === k)); delete S.r;
 const LISTA_ORD = [['n', 'Número'], ['nm', 'Nombre'], ['bst', 'Total'], ...STATS.map((s, i) => [String(i), s])];
 
 /* ================= Pokédex ================= */
@@ -16,9 +21,9 @@ function carta(p) {
 // ab y mv son claves: una habilidad como mucho y todos los ataques que se quiera (tiene que aprenderlos todos)
 function pasan(menos = '') {
   const q = nz(S.q.trim()), ab = menos !== 'ab' && S.ab, ms = S.mv.map(k => D.mvk[k]?.ix).filter(x => x !== undefined);
-  return D.pk.filter(p => (!q || p.q.includes(q) || String(p.n) === q || num(p.n) === q) && S.t.every(t => p.t.includes(t)) && (!S.r || p.r === S.r) && (!ab || p.h.includes(ab)) && (!ms.length || ms.every(i => setMoves(p).has(i))) && cumpleRol(p, S.ro));
+  return D.pk.filter(p => (!q || p.q.includes(q) || String(p.n) === q || num(p.n) === q) && S.t.every(t => p.t.includes(t)) && (menos === 'ge' || !S.ge.length || gensDe(p).some(k => S.ge.includes(k))) && (!ab || p.h.includes(ab)) && (!ms.length || ms.every(i => setMoves(p).has(i))) && cumpleRol(p, S.ro));
 }
-const hayFiltro = () => !!(S.q.trim() || S.t.length || S.r || S.ab || S.mv.length || S.ro.length);
+const hayFiltro = () => !!(S.q.trim() || S.t.length || S.ge.length || S.ab || S.mv.length || S.ro.length);
 function juntar(v, hay) {  // sin «Megas y formas», cada especie sale una vez; una forma suelta solo si su base no cumple
   if (!S.fo) { const b = new Set(v.filter(p => p.f === p.s).map(p => p.s)); v = v.filter(p => p.f === p.s || (hay && !b.has(p.f))); }
   const ya = new Set(v.map(p => p.s)); return v.filter(p => rep(p) || !ya.has(p.gr));
@@ -29,21 +34,21 @@ function filtrados() {
 }
 /* Desplegables de habilidad y ataques. Cada opción dice cuántos Pokémon quedarían al elegirla */
 const PZROL = [...LADOS.map(x => ({ ...x, q: nz(x.nm), pz: 1 })), ...[...Object.keys(CLIMAS), ...Object.keys(TERRENOS), ...Object.keys(ZONAS)].map(k => ({ k, nm: k, q: nz(k), en: AMBI[k][0], pz: 1 }))];
-const DESP = { ro: { t: 'Rol', ph: 'Buscar rol', L: () => [...PZROL, ...D.rol.r.filter(x => x.nm !== 'Mixed').map(x => ({ k: x.nm, nm: x.nm, q: nz(x.nm) }))] }, ab: { t: 'Habilidad', ph: 'Buscar habilidad', L: () => D.ab, de: p => p.h.filter(Boolean) }, mv: { t: 'Ataques', ph: 'Buscar ataque', L: () => D.mv, de: p => [...setMoves(p)].map(i => D.mv[i].k) },
+const DESP = { ge: { t: 'Generación', ph: 'Buscar generación', L: () => GENS, de: gensDe }, ro: { t: 'Rol', ph: 'Buscar rol', L: () => [...PZROL, ...D.rol.r.filter(x => x.nm !== 'Mixed').map(x => ({ k: x.nm, nm: x.nm, q: nz(x.nm) }))] }, ab: { t: 'Habilidad', ph: 'Buscar habilidad', L: () => D.ab, de: p => p.h.filter(Boolean) }, mv: { t: 'Ataques', ph: 'Buscar ataque', L: () => D.mv, de: p => [...setMoves(p)].map(i => D.mv[i].k) },
   ef: { t: 'Efectos', ph: 'Buscar efecto', L: () => EFECTOS, va: (m, k) => EFK[k].va(m) }, fl: { t: 'Etiquetas', ph: 'Buscar etiqueta', L: () => [...new Set(D.mv.flatMap(etiq))].map(k => ({ k, nm: k, q: nz(k) })), va: (m, k) => etiq(m).includes(k) } };
 let FM;   // filtros de efectos y etiquetas en uso: los de la lista de ataques o los del movepool de la ficha
 const EST = c => DESP[c].va ? FM : S;
 const raton = matchMedia('(hover:hover)').matches;
 const elegido = (c, k) => c === 'ab' ? S.ab === k : EST(c)[c].includes(k);
-const desplegable = c => `<div class="desp" data-c="${c}"><button type="button" class="bt suave" aria-expanded="false" aria-haspopup="listbox"><span></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg></button><div class="dpan" hidden><input type="search" placeholder="${DESP[c].ph}" aria-label="${DESP[c].ph}" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="o-${c}" aria-autocomplete="list"><div class="opcs" id="o-${c}" role="listbox" aria-label="${DESP[c].t}"${c === 'ab' ? '' : ' aria-multiselectable="true"'}></div>${c === 'ro' ? '<a class="quees" href="#roles">Qué significa cada rol</a>' : ''}</div></div>`;
+const desplegable = c => `<div class="desp" data-c="${c}"><button type="button" class="bt suave" aria-expanded="false" aria-haspopup="listbox"><span></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg></button><div class="dpan" hidden><input type="search"${c === 'ge' ? ' hidden' : ''} placeholder="${DESP[c].ph}" aria-label="${DESP[c].ph}" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="o-${c}" aria-autocomplete="list"><div class="opcs" id="o-${c}" role="listbox" aria-label="${DESP[c].t}"${c === 'ab' ? '' : ' aria-multiselectable="true"'}></div>${c === 'ro' ? '<a class="quees" href="#roles">Qué significa cada rol</a>' : ''}</div></div>`;
 function opciones(d, cuenta = true) {
   const c = d.dataset.c, q = nz($('input', d).value.trim()), o = $('.opcs', d);
   if (DESP[c].va) { if (cuenta || !d._n) { const v = FM.lista(); d._n = new Map(DESP[c].L().map(x => [x.k, v.filter(m => DESP[c].va(m, x.k)).length])); } }
   else if (c === 'ro' && (cuenta || !d._n)) { const v = pasan(); d._n = new Map(DESP.ro.L().map(x => [x.k, juntar(v.filter(p => cumpleRol(p, [...S.ro, x.k])), true).length])); }
   else if (cuenta || !d._n) { const g = new Map(); for (const p of pasan(c)) for (const k of DESP[c].de(p)) g.has(k) ? g.get(k).push(p) : g.set(k, [p]); d._n = new Map([...g].map(([k, v]) => [k, juntar(v, true).length])); }
-  const v = DESP[c].L().filter(x => (elegido(c, x.k) || d._n.get(x.k)) && (!q || x.q.includes(q) || nz(x.en || '').includes(q))).sort((a, b) => elegido(c, b.k) - elegido(c, a.k) || (q ? b.q.startsWith(q) - a.q.startsWith(q) : 0) || (c === 'ro' || c === 'ef' ? 0 : a.nm.localeCompare(b.nm, 'es')));
+  const v = DESP[c].L().filter(x => (elegido(c, x.k) || d._n.get(x.k)) && (!q || x.q.includes(q) || nz(x.en || '').includes(q))).sort((a, b) => (c === 'ge' ? 0 : elegido(c, b.k) - elegido(c, a.k)) || (q ? b.q.startsWith(q) - a.q.startsWith(q) : 0) || (c === 'ro' || c === 'ef' || c === 'ge' ? 0 : a.nm.localeCompare(b.nm, 'es')));
   let gr = '';
-  o.innerHTML = v.map(x => `${x.gr && !q && !elegido(c, x.k) && gr !== x.gr ? `<p class="gru" role="presentation">${gr = x.gr}</p>` : ''}<button type="button" role="option" tabindex="-1" data-k="${x.k}" aria-selected="${elegido(c, x.k)}"><i></i><b${c === 'ro' && claseRol(x.k) ? ` class="rl ${claseRol(x.k)}"` : ''}>${c === 'ro' ? icoRol(x.k) : ''}${esc(x.nm)}</b>${c === 'mv' ? `${chip(x.t)}<span class="cl ${nz(x.c)}">${x.c}</span>` : ''}<small>${d._n.get(x.k) || 0}</small></button>`).join('') || `<p class="nota">${q ? `Nada con ese nombre entre los ${DESP[c].va ? 'ataques' : 'Pokémon'} que quedan.` : `Ningún ${DESP[c].va ? 'ataque' : 'Pokémon'} cumple los demás filtros.`}</p>`;
+  o.innerHTML = v.map(x => `${x.gr && !q && !elegido(c, x.k) && gr !== x.gr ? `<p class="gru" role="presentation">${gr = x.gr}</p>` : ''}<button type="button" role="option" tabindex="-1" data-k="${x.k}" aria-selected="${elegido(c, x.k)}"><i></i><b${c === 'ro' && claseRol(x.k) ? ` class="rl ${claseRol(x.k)}"` : ''}>${c === 'ro' ? icoRol(x.k) : ''}${esc(x.nm)}</b>${c === 'mv' ? `${chip(x.t)}<span class="cl ${nz(x.c)}">${x.c}</span>` : ''}${c === 'ge' ? `<span class="nreg">${x.de}</span>` : ''}<small>${d._n.get(x.k) || 0}</small></button>`).join('') || `<p class="nota">${q ? `Nada con ese nombre entre los ${DESP[c].va ? 'ataques' : 'Pokémon'} que quedan.` : `Ningún ${DESP[c].va ? 'ataque' : 'Pokémon'} cumple los demás filtros.`}</p>`;
 }
 function abreDesp(d, si) {
   if (si) $$('.desp.abierto').forEach(x => x !== d && abreDesp(x, false));
@@ -61,35 +66,33 @@ const teclaDesp = e => { const d = e.target.closest('.desp'); if (!d) return; co
 function clicDesp(e, elige) {
   const op = e.target.closest('.desp [role=option]'), dd = e.target.closest('.desp'); if (!dd) return false;
   if (op) { const { k } = op.dataset, c = dd.dataset.c, i = $('input', dd), y = $('.opcs', dd).scrollTop, bus = i.value; elige(c, k);
-    if (c === 'ab') { abreDesp(dd, false); $('button', dd).focus({ preventScroll: true }); } else { i.value = ''; opciones(dd); $('.opcs', dd).scrollTop = bus ? 0 : y; if (raton) i.focus({ preventScroll: true }); } }
+    if (c === 'ab') { abreDesp(dd, false); $('button', dd).focus({ preventScroll: true }); } else { i.value = ''; opciones(dd); $('.opcs', dd).scrollTop = bus ? 0 : y; if (i.hidden) $(`[data-k="${k}"]`, dd)?.focus({ preventScroll: true }); else if (raton) i.focus({ preventScroll: true }); } }
   else if (e.target.closest('button')) abreDesp(dd, !dd.classList.contains('abierto'));
   return true;
 }
 const quitar = (c, k, n, t) => `<button type="button" data-q="${c}" data-k="${k}" aria-label="Quitar ${esc(n)}"${t ? ` style="--t:${TIPOS[t]}"` : ''}>${esc(n)}<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg></button>`;
 function vistaDex(m) {
-  const regs = [...new Set(D.pk.map(p => p.r))];
   m.innerHTML = `<section class="dex"><div class="cabdex"><h1>Pokédex</h1><p class="cuenta" role="status"></p></div>
 <div class="filtros"><input id="f-q" type="search" placeholder="Nombre o número" aria-label="Filtrar por nombre o número" value="${esc(S.q)}" autocomplete="off">
-<label class="sel"><span>Región</span><select id="f-r"><option value="">Todas</option>${regs.map(r => `<option${r === S.r ? ' selected' : ''}>${r}</option>`).join('')}</select></label>
 <label class="sel"><span>Ordenar</span><select id="f-o">${LISTA_ORD.map(([k, n]) => `<option value="${k}"${k === S.o ? ' selected' : ''}>${n}</option>`).join('')}</select></label><button type="button" class="bt cuad" id="f-d" aria-label="Cambiar el sentido del orden"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v13m-5-5 5 5 5-5"/></svg></button>
 <label class="inter"><input type="checkbox" id="f-st"${S.st ? ' checked' : ''}><i></i>Mostrar stats</label><label class="inter"><input type="checkbox" id="f-fo"${S.fo ? ' checked' : ''}><i></i>Megas y formas</label>
-</div><div class="cruces">${desplegable('ro')}${desplegable('ab')}${desplegable('mv')}<div class="elegidos" role="group" aria-label="Rol, habilidad y ataques elegidos"></div></div>
+</div><div class="cruces">${desplegable('ge')}${desplegable('ro')}${desplegable('ab')}${desplegable('mv')}<div class="elegidos" role="group" aria-label="Generación, rol, habilidad y ataques elegidos"></div></div>
 <div class="ftipos" role="group" aria-label="Filtrar por tipo, hasta dos">${LT.map(t => `<button type="button" data-t="${t}" aria-pressed="${S.t.includes(t)}" style="--t:${TIPOS[t]};--tt:${oscuro(TIPOS[t]) ? '#0b1518' : '#fff'}">${t}</button>`).join('')}<button type="button" class="limpia" hidden>Quitar filtros</button></div>
 <div class="rejilla"></div></section>`;
   const rej = $('.rejilla', m), rotula = () => {
     for (const d of $$('.desp', m)) { const c = d.dataset.c, n = c === 'ab' ? +!!S.ab : S[c].length; $('button span', d).textContent = c === 'ab' ? (S.ab ? D.abk[S.ab].nm : 'Habilidad') : DESP[c].t + (n ? ` (${n})` : ''); d.classList.toggle('con', !!n); }
-    $('.elegidos', m).innerHTML = [...S.ro.map(k => ['ro', k, nmRol(k)]), ...(S.ab ? [['ab', S.ab, D.abk[S.ab].nm]] : []), ...S.mv.map(k => ['mv', k, D.mvk[k].nm, D.mvk[k].t])].map(x => quitar(...x)).join('') + (S.mv.length > 1 ? '<span class="nota">Salen los que aprenden todos esos ataques.</span>' : '');
+    $('.elegidos', m).innerHTML = [...GENS.filter(g => S.ge.includes(g.k)).map(g => ['ge', g.k, g.nm]), ...S.ro.map(k => ['ro', k, nmRol(k)]), ...(S.ab ? [['ab', S.ab, D.abk[S.ab].nm]] : []), ...S.mv.map(k => ['mv', k, D.mvk[k].nm, D.mvk[k].t])].map(x => quitar(...x)).join('') + (S.mv.length > 1 ? '<span class="nota">Salen los que aprenden todos esos ataques.</span>' : '');
   }, elige = (c, k) => { if (c === 'ab') S.ab = S.ab === k ? '' : k; else S[c] = S[c].includes(k) ? S[c].filter(x => x !== k) : [...S[c], k]; pon(); }, pon = (an = true) => {
     const v = filtrados(); $('.cuenta', m).textContent = v.length === 1 ? '1 Pokémon' : `${v.length.toLocaleString('es')} Pokémon`;
-    rej.classList.toggle('con-stats', S.st); $('.limpia', m).hidden = !(S.t.length || S.r || S.q || S.ab || S.mv.length || S.ro.length); rotula(); $('#f-d', m).classList.toggle('arriba', S.d < 0);
+    rej.classList.toggle('con-stats', S.st); $('.limpia', m).hidden = !(S.t.length || S.ge.length || S.q || S.ab || S.mv.length || S.ro.length); rotula(); $('#f-d', m).classList.toggle('arriba', S.d < 0);
     if (v.length) tandas(rej, v, carta); else { rej._ob?.disconnect(); rej.innerHTML = '<p class="vacio">Ningún Pokémon cumple todos los filtros. Quita alguno para ver más.</p>'; }
     if (an && !quieto.matches) $$('.carta', rej).slice(0, 24).forEach((c, i) => c.animate([{ opacity: 0, transform: 'scale(.94)' }, { opacity: 1, transform: 'none' }], { duration: 260, delay: i * 12, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }));
-    guardar('dex', { t: S.t, r: S.r, o: S.o, d: S.d, st: S.st, fo: S.fo });
+    guardar('dex', { t: S.t, ge: S.ge, o: S.o, d: S.d, st: S.st, fo: S.fo });
   };
   pon(false); let tm;
   m.oninput = e => { const x = e.target, id = x.id, dd = x.closest('.desp'); if (dd) { opciones(dd, false); $('.opcs', dd).scrollTop = 0; return; }
     if (id === 'f-q') { S.q = x.value; clearTimeout(tm); tm = setTimeout(pon, 120); return; }
-    if (id === 'f-r') S.r = x.value; else if (id === 'f-o') { S.o = x.value; S.d = 'n nm'.split(' ').includes(S.o) ? 1 : -1; if (S.d < 0 && !S.st) { S.st = true; $('#f-st', m).checked = true; } }
+    if (id === 'f-o') { S.o = x.value; S.d = 'n nm'.split(' ').includes(S.o) ? 1 : -1; if (S.d < 0 && !S.st) { S.st = true; $('#f-st', m).checked = true; } }
     else if (id === 'f-st') S.st = x.checked; else if (id === 'f-fo') S.fo = x.checked;
     else return; pon(); };
   m.onkeydown = teclaDesp;
@@ -98,7 +101,7 @@ function vistaDex(m) {
     const t = e.target.closest('[data-t]');
     if (t) { const k = t.dataset.t; S.t = S.t.includes(k) ? S.t.filter(x => x !== k) : [...S.t, k].slice(-2); $$('[data-t]', m).forEach(b => b.setAttribute('aria-pressed', S.t.includes(b.dataset.t))); pon(); }
     else if (e.target.closest('#f-d')) { S.d *= -1; pon(); }
-    else if (e.target.closest('.limpia')) { Object.assign(S, { q: '', t: [], r: '', ab: '', mv: [], ro: [] }); vistaDex(m); } };
+    else if (e.target.closest('.limpia')) { Object.assign(S, { q: '', t: [], ge: [], ab: '', mv: [], ro: [] }); vistaDex(m); } };
   return { sitio: rej };
 }
 /* Lupa: al enfocar una carta crece, salen sus formas y se desenfoca el resto */

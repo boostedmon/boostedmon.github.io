@@ -74,6 +74,6 @@ ${D.rol.r.map(r => { const kr = r.nm === 'Mixed' ? 'a:Mixed' : r.nm, v = con(kr)
 <div class="como"><dl>${[['Cómo se juega', r.j], ['Qué necesita', r.n], ['Cómo pararlo', r.pa], ['No lo confundas', r.df]].filter(x => x[1]).map(([a, b]) => `<div><dt>${a}</dt><dd>${conCorchetes(b)}</dd></div>`).join('')}${r.ob ? `<div><dt>Objetos que le van</dt><dd class="obs">${r.ob.map(o => `<span>${icono(o)}${esc(o)}</span>`).join('')}</dd></div>` : ''}</dl></div>
 <div class="perfil" role="group" aria-label="Media de stats"><h4>Su perfil medio</h4>${['PS', 'Mejor ataque', 'Defensa', 'Def. Esp.', 'Velocidad'].map((n, i) => `<div><span>${n}</span><b>${me[i]}</b><i style="width:${lim(me[i] / 150 * 100, 4, 100)}%;background:${tono(me[i])}"></i></div>`).join('')}</div></article>`; }).join('')}
 <p class="nota">Los perfiles son la media de los Pokémon que llevan ese rol en el server. «Mejor ataque» cuenta el más alto entre Ataque y At. Esp. Las preevoluciones no tienen rol.</p></section>`;
-  m.onclick = e => { const b = e.target.closest('[data-rol]'); if (!b) return; Object.assign(S, { q: '', t: [], r: '', ab: '', mv: [], ro: [b.dataset.rol] }); S.fo = F0.fo; location.hash = '#pokedex'; };
+  m.onclick = e => { const b = e.target.closest('[data-rol]'); if (!b) return; Object.assign(S, { q: '', t: [], ge: [], ab: '', mv: [], ro: [b.dataset.rol] }); S.fo = F0.fo; location.hash = '#pokedex'; };
   if (k) requestAnimationFrame(() => { const a = $('#r-' + CSS.escape(k), m); if (!a) return; a.scrollIntoView({ block: 'start', behavior: 'instant' }); a.classList.add('aqui'); });
 }
