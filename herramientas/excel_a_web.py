@@ -132,16 +132,49 @@ for rep, (grupo, var) in GRUPOS.items():
         if s in por: por[s].update(gr=rep, gn=grupo, va=corto, nm="Pikachu " + corto + (" Gigamax" if rep.endswith("-gmax") else ""))
 for s, n in {"pikachu-starter": "Pikachu Let's Go", "pikachu-partner": "Pikachu con gorra"}.items():
     if s in por: por[s]["nm"] = n
-# orden de las formas de Pikachu, Mewtwo y Zygarde (el de Mario); el resto va por ID
+# Orden de las formas (el de Mario): base, su Gigamax, sus megas o transformaciones y, después, cada
+# forma alterna seguida de su Gigamax, sus megas y sus transformaciones.
+# Sale solo; aquí van las familias en las que el nombre no basta para saber qué va con qué.
 DZ_ = ["cosplay", "rock-star", "pop-star", "belle", "phd", "libre"]
-for j, s in enumerate(["pikachu", "pikachu-gmax", *(f"pikachu-{d}" for d in DZ_), *(f"pikachu-{d}-gmax" for d in DZ_), "pikachu-partner", "pikachu-starter"], 1):
-    if s in por: por[s]["or"] = j
-for j, s in enumerate((f"mewtwo{x}" for x in ("", "-mega-x", "-mega-y", "-armored", "-mega-ax", "-mega-ay", "-shadow", "-mega-sx", "-mega-sy", "-shadow-armored", "-mega-sax", "-mega-say")), 1):
-    if s in por: por[s]["or"] = j
-for j, s in enumerate(("greninja", "greninja-mega", "greninja-bond", "greninja-ash"), 1):   # orden de Mario
-    if s in por: por[s]["or"] = j
-for j, s in enumerate(("zygarde-core", "zygarde-10", "zygarde", "zygarde-complete", "zygarde-mega"), 1):
-    if s in por: por[s]["or"] = j
+TIPOS_ = "fighting flying poison ground rock bug ghost steel fire water grass electric psychic ice dragon dark fairy".split()
+ORDEN = {
+    "pikachu": ["", "gmax", *DZ_, *(d + "-gmax" for d in DZ_), "partner", "starter"],
+    "mewtwo": ["", "mega-x", "mega-y", "armored", "mega-ax", "mega-ay", "shadow", "mega-sx", "mega-sy", "shadow-armored", "mega-sax", "mega-say"],
+    "greninja": ["", "mega", "bond", "ash"],
+    "floette": ["", "eternal", "mega", "ange"],
+    "zygarde": ["core", "10", "", "complete", "mega"],
+    "darmanitan": ["", "zen", "galar", "galar-zen"],
+    "dialga": ["", "origin", "primal"],
+    "necrozma": ["", "dusk-mane", "dawn-wings", "ultra"],
+    "ogerpon": ["", "teal-tera", "wellspring", "wellspring-tera", "hearthflame", "hearthflame-tera", "cornerstone", "cornerstone-tera"],
+    "terapagos": ["", "terastal", "stellar"],
+    "castform": ["", "sunny", "rainy", "snowy"],
+    "rotom": ["", "heat", "wash", "frost", "fan", "mow"],
+    "kyurem": ["", "white", "black"],
+    "lycanroc": ["", "midnight", "dusk"],
+    "tauros": ["", "paldea-combat", "paldea-blaze", "paldea-aqua"],
+    "oricorio": ["", "pom-pom", "pa-u", "sensu"],
+    "pumpkaboo": ["", "small", "large", "super"],
+    "gourgeist": ["", "small", "large", "super"],
+    "arceus": ["", *TIPOS_],
+    "silvally": ["", *TIPOS_],
+}
+familia = {}
+for q in PK: familia.setdefault(q["f"], []).append(q)
+def paso(x):  # 1 Gigamax, 2 megas y regresiones primigenias, 0 lo demás
+    return 1 if re.search(r"(^|-)gmax$", x) else 2 if re.search(r"(^|-)(mega|primal)(-|$)", x) else 0
+for f, v in familia.items():
+    if len(v) < 2: continue
+    suf = {q["s"]: q["s"][len(f):].strip("-") for q in v}; dado = ORDEN.get(f)
+    if dado:
+        for x in sorted(set(suf.values()) - set(dado)): avisos.append(f"{f}: la forma «{x}» no está en ORDEN y sale la última")
+        clave = lambda q: (dado.index(suf[q["s"]]) if suf[q["s"]] in dado else 99, q["i"])
+    else:
+        alternas = sorted((q for q in v if suf[q["s"]] and not paso(suf[q["s"]])), key=lambda q: q["i"])
+        def clave(q):
+            x = suf[q["s"]]; de = next((n for n, a in enumerate(alternas, 1) if x == suf[a["s"]] or x.startswith(suf[a["s"]] + "-")), 0)
+            return de, paso(x), q["i"]
+    for j, q in enumerate(sorted(v, key=clave), 1): q["or"] = j
 if "zygarde" in por: por["zygarde"]["nm"] = "Zygarde (50%)"
 
 # --- movepools y apariciones
@@ -176,7 +209,7 @@ SP = collections.defaultdict(list)
 for a in tabla(datos, "Donde aparece"):
     if a["ID"] in ids: SP[ids[a["ID"]]].append([a["Rareza"], str(a["Nivel"] or ""), a["Medio"], a["Biomas"], a["Estructura"], a["Condiciones"]])
 
-# --- líderes de gimnasio y Liga
+# --- líderes de gimnasio, Liga y rivales del Frente Batalla
 NTS = "Neutra Firme Huraña Pícara Audaz Osada Agitada Floja Plácida Modesta Afable Alocada Mansa Serena Amable Cauta Grosera Miedosa Activa Alegre Ingenua".split()
 oid = {o["Nombre"]: o["ID en el juego"] for o in tabla(datos, "Objetos")}
 fob = R / "web" / "img" / "objetos.json"; hob = json.loads(fob.read_text())["ix"] if fob.exists() else {}

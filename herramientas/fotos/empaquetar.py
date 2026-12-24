@@ -25,7 +25,7 @@ for a in range(desde//B*B,hasta,B):
     json.dump(o,open(f"sitio/web/modelos/{a//B}.json","w"),separators=(",",":"))
 
 import numpy as np
-SM={"kingler","flapple","appletun","centiskorch","hatterene","grimmsnarl"}  # sin modelo Gigamax en el modpack
+SM=set()  # Gigamax sin modelo en el modpack; con la 1.8 ya lo tienen todos
 o={}
 for i,s in enumerate(L):
     a=np.asarray(Image.open(f"fotos/{s}.png"))[...,3]>40; f=np.where(a.sum(1)>2)[0]; o[s]=[i,round(float(255-f[-1])/256,3) if len(f) else 0]+([1] if s.endswith("-gmax") and s[:-5] in SM else [])
