@@ -1,5 +1,5 @@
 /* Navegación con transiciones y buscador global */
-const M = $('#contenido'), rutas = [[/^p-(.+)$/, vistaFicha, 0], [/^ataques$/, vistaAtaques, 1], [/^ataque-(.+)$/, vistaAtaque, 1], [/^habilidades$/, vistaHabilidades, 1], [/^habilidad-(.+)$/, vistaHabilidad, 1], [/^roles$/, vistaRoles, 1], [/^rol-(.+)$/, vistaRoles, 1], [/^(?:entrenadores|lideres)(?:-(.+))?$/, vistaEntrenadores, 1], [/^entrenador-(.+)$/, vistaEntrenador, 1], [/^(?:pokedex)?$/, vistaDex, 0]];
+const M = $('#contenido'), rutas = [[/^p-(.+)$/, vistaFicha, 0], [/^ataques$/, vistaAtaques, 1], [/^ataque-(.+)$/, vistaAtaque, 1], [/^habilidades$/, vistaHabilidades, 1], [/^habilidad-(.+)$/, vistaHabilidad, 1], [/^roles$/, vistaRoles, 1], [/^rol-(.+)$/, vistaRoles, 1], [/^(?:entrenadores|lideres)(?:-(.+))?$/, vistaEntrenadores, 1], [/^entrenador-(.+)$/, vistaEntrenador, 1], [/^pokedex$/, vistaDex, 0], [/^$/, vistaPortada, 1]];
 const altura = {}; let actual = null, turno = 0;
 const FE = /^(?:p|entrenador)-(.+)/, nombre = () => decodeURIComponent(location.hash.slice(1));
 function visible(s) { return s && $$(`[data-s="${CSS.escape(s)}"]`, M).map(x => $('.foto', x)).find(f => { if (!f) return false; const r = f.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && r.width; }); }
@@ -12,8 +12,8 @@ async function ir(primera) {
     soltar(true); cancelAnimationFrame(bucle3); M.oninput = M.onclick = null; actual = h; const x = r[1](M, arg);
     const y = atras || (h === 'pokedex' || h === '' || /^(entrenadores|lideres)/.test(h)) && venia ? altura[h] ?? 0 : 0;
     if (y && venia) x?.sitio?._hasta?.(D.por[venia]?.f); scrollTo({ top: y, behavior: 'instant' });
-    document.title = (voy ? (h[0] === 'p' ? D.por[voy] : D.enk[voy])?.nm + ', ' : /^(entrenadores|lideres)/.test(h) ? 'Entrenadores, ' : r[1] === vistaRoles ? 'Roles, ' : r[1] === vistaAtaque ? (D.mvk[arg]?.nm || '') + ', ' : r[1] === vistaHabilidad ? (D.abk[arg]?.nm || '') + ', ' : '') + 'Boostedmon Wiki';
-    $$('.barra nav a').forEach(a => { const k = a.hash.slice(1), si = k === 'pokedex' ? h.startsWith('p-') || !h || h === k : k === 'entrenadores' ? /^(entrenador|lideres)/.test(h) : k === 'roles' ? /^rol(es$|-)/.test(h) : h.startsWith(k.slice(0, 6)); si ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
+    document.title = (voy ? (h[0] === 'p' ? D.por[voy] : D.enk[voy])?.nm + ', ' : /^(entrenadores|lideres)/.test(h) ? 'Entrenadores, ' : r[1] === vistaRoles ? 'Roles, ' : r[1] === vistaAtaque ? (D.mvk[arg]?.nm || '') + ', ' : r[1] === vistaHabilidad ? (D.abk[arg]?.nm || '') + ', ' : h === 'pokedex' ? 'Pokédex, ' : '') + (h ? 'Boostedmon Wiki' : 'Boostedmon, server de Cobblemon');
+    $('.logo').toggleAttribute('aria-current', !h); $$('.barra nav a').forEach(a => { const k = a.hash.slice(1), si = k === 'pokedex' ? h.startsWith('p-') || h === k : k === 'entrenadores' ? /^(entrenador|lideres)/.test(h) : k === 'roles' ? /^rol(es$|-)/.test(h) : h.startsWith(k.slice(0, 6)); si ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
     if (!primera) M.focus({ preventScroll: true });
   };
   if (primera || !document.startViewTransition || quieto.matches) return cambia();
