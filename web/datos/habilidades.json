@@ -4,7 +4,7 @@
 {"i":90002,"k":"absolutepsyche","nm":"Psique Absoluta","en":"Absolute Psyche","d":"At. Esp. ×2 y da STAB Psíquico (×1,5) aunque no sea de ese tipo.","e":"Nueva"},
 {"i":90003,"k":"steeledge","nm":"Filo de Acero","en":"Steel Edge","d":"Sus movimientos Normales pasan a Acero. Da STAB Acero (×1,5); si ya es Acero, esos ataques tienen potencia ×1,2. Sus cortes tienen potencia ×1,5.","e":"Nueva"},
 {"i":90004,"k":"partnerbond","nm":"Lazo de Compañero","en":"Partner Bond","d":"Los 13 movimientos exclusivos de Let's Go tienen potencia ×1,3.","e":"Nueva"},
-{"i":90005,"k":"amplifier","nm":"Amplificador","en":"Amplifier","d":"Sus movimientos de sonido tienen potencia ×1,3.","e":"Nueva"},
+{"i":90005,"k":"amplifier","nm":"Amplificador","en":"Amplifier","d":"Sus movimientos de sonido tienen potencia ×1,3. Los que golpean a varios a la vez no pierden daño por ello (lo normal en dobles es ×0,75).","e":"Nueva"},
 {"i":90006,"k":"absoluteconcentration","nm":"Concentración Absoluta","en":"Absolute Concentration","d":"At. Esp. ×2.","e":"Nueva"},
 {"i":90007,"k":"timeskip","nm":"Salto Temporal","en":"Time Skip","d":"Los movimientos de carga, de recarga, los retardados y Deseo se completan en el mismo turno, con potencia ×0,8. Actúa el último de su prioridad con ellos. Si el movimiento no necesita cargar (Rayo Solar con sol), ×1,2.","e":"Nueva"},
 {"i":90008,"k":"dragonize","nm":"Piel Dragontina","en":"Dragonize","d":"Sus movimientos Normales pasan a Dragón. Da STAB Dragón (×1,5); si ya es Dragón, esos ataques tienen potencia ×1,2. Sus mordiscos tienen potencia ×1,5.","e":"Nueva"},

@@ -72,7 +72,7 @@ function clicDesp(e, elige) {
 }
 const quitar = (c, k, n, t) => `<button type="button" data-q="${c}" data-k="${k}" aria-label="Quitar ${esc(n)}"${t ? ` style="--t:${TIPOS[t]}"` : ''}>${esc(n)}<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg></button>`;
 function vistaDex(m) {
-  m.innerHTML = `<section class="dex"><div class="cabdex"><h1>Pokédex</h1><p class="cuenta" role="status"></p></div>
+  m.innerHTML = `<section class="dex"><div class="cabdex"><h1>Pokédex</h1><p class="cuenta" role="status"></p><a class="bt suave aqui-sale" href="#biomas">¿Qué sale aquí?</a></div>
 <div class="filtros"><input id="f-q" type="search" placeholder="Nombre o número" aria-label="Filtrar por nombre o número" value="${esc(S.q)}" autocomplete="off">
 <label class="sel"><span>Ordenar</span><select id="f-o">${LISTA_ORD.map(([k, n]) => `<option value="${k}"${k === S.o ? ' selected' : ''}>${n}</option>`).join('')}</select></label><button type="button" class="bt cuad" id="f-d" aria-label="Cambiar el sentido del orden"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v13m-5-5 5 5 5-5"/></svg></button>
 <label class="inter"><input type="checkbox" id="f-st"${S.st ? ' checked' : ''}><i></i>Mostrar stats</label><label class="inter"><input type="checkbox" id="f-fo"${S.fo ? ' checked' : ''}><i></i>Megas y formas</label>
@@ -156,7 +156,7 @@ ${p.z ? `<section class="caja giga"><h2>${p.z.length > 1 ? 'Movimientos Z propio
 <div class="cols"><div class="lado"><section class="caja stats"></section><section class="caja deb"><h2>Lo que recibe</h2><div class="dl"></div></section></div><section class="caja habs"><h2>Habilidades</h2><div class="hl"><p class="cargando">Cargando…</p></div></section></div>
 <section class="caja evos"><h2>Evolución</h2></section>
 <section class="caja movs"><h2>Movepool</h2><div class="ml"><p class="cargando">Cargando ataques…</p></div></section>
-<section class="caja sitios"><h2>Dónde aparece</h2><div class="sl"><p class="cargando">Cargando…</p></div></section></article>`;
+<section class="caja sitios"><div class="cab"><h2>Dónde aparece</h2><a href="#biomas">Buscar por bioma</a></div><div class="sl"><p class="cargando">Cargando…</p></div></section></article>`;
   new PanelStats($('.stats', m), p); montar3D($('.modelo', m), p);
   const A = arbol(p); if (A.h.length) $('.evos', m).insertAdjacentHTML('beforeend', `<div class="arbol">${pintaRama(A, p)}</div>`); else $('.evos', m).remove();
   let hab = p.h.find(Boolean);
