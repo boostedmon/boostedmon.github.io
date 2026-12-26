@@ -222,6 +222,11 @@ fen = R / "web" / "img" / "entrenadores.json"; hen = json.loads(fen.read_text())
 def sabe(s, j, visto=()):  # el ataque está en su movepool o en el de sus preevoluciones
     q = por[s]; l = LN.get(q.get("mp") or s, {})
     return j in [x[1] for x in l.get("n", [])] or any(j in l.get(k, []) for k in "mhtle") or any(e not in visto and sabe(e, j, (*visto, s)) for e in q.get("ev", []))
+def ivs(t):  # los seis IVs si alguno no es 31: «0 Velocidad»
+    if not t: return None
+    v = [31] * 6
+    for n, k in re.findall(r"(\d+) ([^,]+)", t): v[KS.index(k.strip())] = int(n)
+    return v
 EQ = collections.defaultdict(list)
 for m in tabla(datos, "Equipos"):
     s = ids.get(m["ID Pokémon"]); quien = f"{m['Entrenador']}, {m['Pokémon']}"
@@ -237,11 +242,11 @@ for m in tabla(datos, "Equipos"):
         if not sabe(s, j): avisos.append(f"{quien}: su movepool no tiene {n}")
     ab = abk.get(nz(m["Habilidad"]))
     if ab not in por[s]["h"]: avisos.append(f"{quien}: {m['Habilidad']} no es una de sus habilidades")
-    EQ[m["Entrenador (clave)"]].append({k: v for k, v in dict(s=s, l=m["Nivel"], g={"Macho": "m", "Hembra": "h"}.get(m["Sexo"]), na=NTS.index(m["Naturaleza"]), h=ab, o=m["Objeto"], m=mvs, ev=ev, me=m["Mecánica"], a=nom.get(m["Se transforma en"])).items() if v is not None})
+    EQ[m["Entrenador (clave)"]].append({k: v for k, v in dict(s=s, l=m["Nivel"], g={"Macho": "m", "Hembra": "h"}.get(m["Sexo"]), na=NTS.index(m["Naturaleza"]), h=ab, o=m["Objeto"], m=mvs, ev=ev, me=m["Mecánica"], a=nom.get(m["Se transforma en"]), iv=ivs(m.get("IVs que no son 31")), v=m.get("Variante")).items() if v is not None})
 EN = []
 for e in tabla(datos, "Entrenadores"):
     re_ = [[None if c == "-" else c for c in f.split(" | ")] for f in (e["Receta de la llave"] or "").split(" / ") if f]
-    EN.append(dict(i=e["ID"], k=e["Clave web"], nm=e["Nombre"], en=e["Nombre en el juego"], r=e["Región"], g=e["Grupo"], ti=e["Título"], t=e["Tipo"], co=e["Combate"], me=e["Medicinas"], si=e["Sitio"], bi=e["Bioma"], di=e["Dimensión"], ll=e["Llave del mapa"], ms=e["Mesa del mapa"], mf=e["La mesa se fabrica con"], re=re_, md=e["Medalla"], pr=(e["Premios"] or "").split("\n") if e["Premios"] else None, an=e["Hay que ganar antes a"], un=1 if e["Solo una victoria"] == "Sí" else None, x=hen.index(e["Clave web"]) if e["Clave web"] in hen else None, eq=EQ[e["Clave web"]]))
+    EN.append(dict(i=e["ID"], k=e["Clave web"], nm=e["Nombre"], en=e["Nombre en el juego"], r=e["Región"], g=e["Grupo"], ti=e["Título"], t=e["Tipo"], co=e["Combate"], me=e["Medicinas"], si=e["Sitio"], bi=e["Bioma"], di=e["Dimensión"], ll=e["Llave del mapa"], ms=e["Mesa del mapa"], mf=e["La mesa se fabrica con"], re=re_, md=e["Medalla"], pr=(e["Premios"] or "").split("\n") if e["Premios"] else None, an=e["Hay que ganar antes a"], un=1 if e["Solo una victoria"] == "Sí" else None, fr=e.get("Frase"), im=e.get("Imagen propia"), x=hen.index(e["Clave web"]) if e["Clave web"] in hen else None, eq=EQ[e["Clave web"]]))
 (OUT / "entrenadores.json").write_text(json.dumps(dict(e=[{k: v for k, v in x.items() if v is not None} for x in EN], o={n: hob[i] for n, i in oid.items() if i in hob}), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
 # --- leyenda de roles: definición, uso y ejemplos de la hoja Leyenda del Reajuste; el detalle, de la hoja Roles
